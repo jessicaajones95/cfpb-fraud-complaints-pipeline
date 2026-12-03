@@ -1,11 +1,13 @@
 # imports (requests, date and timedelta from datetime, Path from pathlib)
 import requests
+import time
 from datetime import date, timedelta
 from pathlib import Path
 
 # SETTINGS (variables at the top, easy to change later)
 BASE_URL = "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/"
-DAY =  date(2026 , 11, 1)
+START_DAY =  date(2026 , 11, 1)
+NUM_DAYS = 3
 OUTPUT_DIR = Path("data")/"raw"
 
 def download_day(day):
@@ -24,6 +26,10 @@ def download_day(day):
     return file_path
 
 def main():
-    saved = download_day(DAY)
-    print(saved)
+    for i in range(NUM_DAYS):
+        day = START_DAY + timedelta(days=i)
+        saved = download_day(day)
+        print(day, saved)
+        time.sleep(1)
 main()
+

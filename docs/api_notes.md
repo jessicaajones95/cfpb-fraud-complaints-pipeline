@@ -27,6 +27,7 @@ https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/
 - Header row: Date received,Product,Sub-product,Issue,Sub-issue,Company public response,Company,State,ZIP code,Tags,Submitted via,Date sent to company,Company response to consumer,Timely response?,Complaint ID
 - Columns: 15
 - One-day test (2026-11-01): 9.6 MB, 33,505 lines (33,504 data rows), API count: 33,504 (matches)
+- 2026-12-03 a reacheck of 2026-11-02: API count was 33,509 (it was 33,504 on 2026-12-02) and the CSV rows are 33,509. The source data continues to grow after the fact (could be due to late arrival complaints), reconcile againist the count taken at download time.
 
 ## Decisions
 - Download one day at a time because: a one-week export came back unusable (cause unconfirmed, probably size), and one day is a small unit that can be retried and counted on its own

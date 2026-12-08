@@ -51,7 +51,6 @@ def count_rows(file_path):
 def get_source_count(day):
     next_day = day + timedelta(days=1)
     api_params = {
-        "format": "json",
         "size": 1,
         "no_aggs": "true",
         "date_received_min": str(day),
@@ -76,7 +75,8 @@ def main():
             source = get_source_count(day)
             results.append({"day": day, "rows": rows, "source_count": source, "match": rows == source, "status": "ok"})
             print(f"{day} row={rows} source={source}")
-        except requests.RequestException:
+        except requests.RequestException as error:
+            print(f"{day}: failed: {error}")
             results.append({"day": day, "rows": 0, "status": "failed"})
             print(f"{day}: FAILED after {MAX_RETRIES} attempts")
         time.sleep(1)
@@ -85,13 +85,19 @@ def main():
     ok_count = 0
     failed_count = 0
     total_rows = 0
+    matched_count = 0
+    mismatched_count = 0
     for result in results:
         if result["status"] == "ok":
             ok_count += 1
+            if result["match"]:
+                matched_count += 1
+            else:
+                mismatched_count += 1
         else:
             failed_count += 1
         total_rows += result["rows"]
-    print(f"Summary: {ok_count} ok, {failed_count} failed, {total_rows} total rows")
+    print(f"Summary: {ok_count} ok, {failed_count} failed, {total_rows} total rows, {matched_count} match count, {mismatched_count} mismatched count")
 
 #entry point to run the job
 main()

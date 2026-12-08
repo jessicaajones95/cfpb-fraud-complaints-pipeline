@@ -22,6 +22,8 @@ https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/
 - Keys in one record: complaint_id, date_received, date_sent_to_company, product, sub_product, issue, sub_issue, company, state, zip_code, tags, timely, company_response, company_public_response, submitted_via
 - Source count field: hits.total.value
 - Freshness fields: _meta.last_updated, _meta.is_data_stale, _meta.has_data_issue
+- Format=json produced a 404 error, since json is the default its not needed in the code. Format=csv is only needed for the export. Confirmed this with: curl -s -o /dev/null -w "%{http_code}\n" "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?format=json&size=1&no_aggs=true&date_received_min=2026-11-01&date_received_max=2026-11-02"
+
 
 ## CSV export
 - Header row: Date received,Product,Sub-product,Issue,Sub-issue,Company public response,Company,State,ZIP code,Tags,Submitted via,Date sent to company,Company response to consumer,Timely response?,Complaint ID

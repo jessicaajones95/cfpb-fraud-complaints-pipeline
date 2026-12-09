@@ -78,5 +78,32 @@ def load_day(engine, file_path):
 
     return rows_loaded
 
-engine = get_engine()
-print(load_day(engine, Path("data/raw/complaints_2026-11-01.csv")))
+RAW_DIR = Path("data") / "raw"
+
+def main():
+    engine = get_engine()
+    files = sorted(RAW_DIR.glob("complaints_*.csv"))
+    results = []
+
+    for file_path in files:
+        try:
+            rows = load_day(engine, file_path)
+            results.append({"file": file_path.name, "rows": rows, "status": "ok"})
+            print(f"{file_path.name}: loaded {rows} rows")
+        except Exception as error:
+            results.append({"file": file_path.name, "rows": 0, "status": "failed"})
+            print(f"{file_path.name}: FAILED: {error}")
+
+    # Summary: ok count, failed count, total rows loaded
+    ok_count = 0
+    failed_count = 0
+    total_rows = 0
+    for result in results:
+        if result["status"] == "ok":
+            ok_count += 1
+        else:
+            failed_count += 1
+        total_rows += result["rows"]
+    print(f"Summary: {ok_count} ok, {failed_count} failed, {total_rows} total rows")
+
+main()

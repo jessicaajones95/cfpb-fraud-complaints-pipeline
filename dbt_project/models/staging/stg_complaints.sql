@@ -18,3 +18,5 @@ select
     source_day,
     loaded_at
 from {{ source('raw', 'complaints') }}
+
+

@@ -1,0 +1,22 @@
+name: cfpb_fraud
+version: "1.0.0"
+config-version: 2
+profile: cfpb_fraud
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  cfpb_fraud:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: mart
+
+seeds:
+  cfpb_fraud:
+    +schema: staging

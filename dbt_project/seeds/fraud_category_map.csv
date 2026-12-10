@@ -1,0 +1,10 @@
+issue,sub_issue,fraud_category,tier
+Fraud or scam,,Fraud / scam,1
+Unauthorized transactions or other transaction problem,,Unauthorized transactions,1
+Unauthorized withdrawals or charges,,Unauthorized transactions,1
+Problem with a purchase shown on your statement,Card was charged for something you did not purchase with the card,Unauthorized transactions,1
+Problem with fraud alerts or security freezes,,Identity theft / fraud protection,2
+Credit monitoring or identity theft protection services,,Identity theft / fraud protection,2
+Attempts to collect debt not owed,Debt was result of identity theft,Identity theft / fraud protection,2
+Attempts to collect debt not owed,Debt is not yours,Possible identity theft,3
+Incorrect information on your report,Information belongs to someone else,Possible identity theft,3

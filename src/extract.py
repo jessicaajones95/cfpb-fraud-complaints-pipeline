@@ -19,12 +19,11 @@ OUTPUT_DIR = Path("data")/"raw"
 #it also provides the file path that the file is saved on 
 
 def download_day(day):
-    next_day = day + timedelta(days=1) 
     api_params = {
         "format": "csv",
         "no_aggs": "true",
         "date_received_min": str(day),
-        "date_received_max": str(next_day)
+        "date_received_max": str(day)
     }
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -49,12 +48,11 @@ def count_rows(file_path):
 #ask the API how many complaints for the day, checks the download againist the source
 
 def get_source_count(day):
-    next_day = day + timedelta(days=1)
     api_params = {
         "size": 1,
         "no_aggs": "true",
         "date_received_min": str(day),
-        "date_received_max": str(next_day)
+        "date_received_max": str(day)
     }
     response = requests.get(BASE_URL, params=api_params, timeout=120)
     response.raise_for_status()

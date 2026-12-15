@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_company
+    columns:
+      - name: company_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_issue
+    columns:
+      - name: issue_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_complaints
+    columns:
+      - name: complaint_id
+        data_tests:
+          - unique
+          - not_null
+      - name: company_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_key
+      - name: issue_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_issue')
+                field: issue_key
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key

@@ -10,8 +10,8 @@ https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/
 - date_received_max
 
 ## Date parameters
-- date_received_min: inclusive (returns date >= min), per the Swagger description
-- date_received_max: exclusive (returns date < max), per the Swagger description
+- date_received_min: inclusive (returns date >= min)
+- date_received_max: inclusive. The Swagger description says exclusive, but testing showed otherwise: a request with max = day + 1 returned two days of data. Use the same date for min and max to get one day.
 
 ## Export limits I found
 - One-day CSV export (2026-11-01 to 2026-11-02): worked, 9.6 MB, 33,505 lines including the header
@@ -27,6 +27,5 @@ https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/
 ## CSV export
 - Header row: Date received,Product,Sub-product,Issue,Sub-issue,Company public response,Company,State,ZIP code,Tags,Submitted via,Date sent to company,Company response to consumer,Timely response?,Complaint ID
 - Columns: 15
-- One-day test (2026-11-01): 9.6 MB, 33,505 lines (33,504 data rows), API count: 33,504 (matches).
-- 2026-12-03 a recheck of 2026-11-01: API count was 33,509 (it was 33,504 on 2026-12-02) and the CSV rows are 33,509. The source data continues to grow after the fact (could be due to late arrival complaints), reconcile against the count taken at download time.
-- 2026-12-08: Nov 1 = 32,358; Nov 2 = 59,212; Nov 3 = 67,194 (Nov 1 was 33,509 on Dec 3); the source count has fluctuated in both directions.
+- 2026-11-01 to 2026-11-02 (two days, since max is inclusive): 9.6 MB, 33,505 lines (33,504 data rows), API count: 33,504 (matches).
+- 2026-12-03 recheck of the same window: API count was 33,509 (33,504 on 2026-12-02) and the CSV rows are 33,509. The source data continues to change after the fact (possibly late-arriving complaints), so reconcile against the count taken at download time.

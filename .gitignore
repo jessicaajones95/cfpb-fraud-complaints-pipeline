@@ -228,3 +228,5 @@ data/raw/*
 .vscode/
 dbt_project/.user.yml
 throwaway.sql
+
+exports/

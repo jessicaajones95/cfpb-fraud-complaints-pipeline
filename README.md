@@ -39,6 +39,10 @@ Requires Python 3, PostgreSQL and a Tableau Public account (to view or edit the 
 
 ~~~
 cp .env.example .env          # fill in your Postgres connection details
+# create the database schemas and raw tables (run these two files in order,
+# in any SQL client such as DBCode or psql, against a database named cfpb)
+#   sql/00_create_schemas.sql
+#   sql/01_create_raw_tables.sql
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 set -a; source .env; set +a

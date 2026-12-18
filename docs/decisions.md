@@ -23,3 +23,5 @@
 - The fact table grain is one consumer complaint, identified by complaint_id.
 - v1.0 has three dimensions: dim_company, dim_date, dim_issue. Product, state and submitted_via stay as plain columns on the fact table to keep the first version small; more dimensions can be added later.
 - dim_issue holds the fraud category and tier from the seed. It uses a left join so issues not in the seed stay in the table as "Not fraud-related".
+
+Link to dashboard: https://public.tableau.com/app/profile/jessica.jones3149/viz/CFPBFraudComplaintInsights/Dashboard1

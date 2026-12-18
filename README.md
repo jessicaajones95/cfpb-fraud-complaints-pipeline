@@ -1,43 +1,59 @@
-# CFPB Fraud Complaints Pipeline
+# CFPB Fraud Complaints: an audit-ready data product
 
-Building an automated pipeline that ingests CFPB (Consumer Financial Protection Bureau) consumer complaints data via API into a PostgreSQL warehouse, with completed ingestion and load stages. While also implementing data quality checks with audit logging, and dashboards for fraud compliants trends and pipeline health.
+A small data product that turns public CFPB consumer complaints into a trustworthy view of fraud-related complaints, with automated controls that show the numbers can be relied on.
 
-> **Status: work in progress.** Phase 1 (extract and load) is complete. Next: dbt modeling, tests and CI, Tableau dashboards, governance documentation.
+This is **fraud complaint analytics, not fraud detection**. It describes what consumers reported, not confirmed fraud.
 
-## What it does so far
-- Downloads CFPB consumer complaints from the public API, one day at a time, with retries
-- Compares each file's row count to the API's source count and reports mismatches
-- Loads each file into a PostgreSQL `raw` table, keeping the source data as text and adding metadata (`source_file`, `source_day`, `loaded_at`)
-- Loads are transactional and idempotent: re-running a day replaces its rows instead of duplicating them
-- Logs each load in `audit.load_log`
+**Dashboards (Tableau Public)**
+- [Fraud complaint insights](https://public.tableau.com/app/profile/jessica.jones3149/viz/CFPBFraudComplaintInsights/Dashboard1)
+- [Data quality and reconciliation](https://public.tableau.com/app/profile/jessica.jones3149/viz/CFPBDataQuality/DataQuality)
 
-## Tech stack
-Python (requests, pandas, SQLAlchemy), PostgreSQL, Git/GitHub. Planned: dbt Core, pytest, GitHub Actions, Tableau.
+## Key results (complaints received Nov 1-3, 2026)
+- 65,331 complaints loaded; 24,154 map to a fraud tier.
+- Tier 1 (clearest fraud signal): 228 complaints. Tier 3 (possible identity theft) is about 98% of the fraud-flagged total, so the dashboard leads with Tier 1.
+- 6 control checks and 11 dbt tests, all passing.
+- Findings are written up audit-style, with risk ratings, in [docs/insights.md](docs/insights.md).
 
 ## How it works
-`CFPB API → src/extract.py → data/raw/*.csv → src/load.py → raw.complaints (+ audit.load_log)`
+~~~
+CFPB API -> Python extract -> PostgreSQL raw -> dbt staging -> dbt marts -> Tableau
+                                  |                                |
+                             audit.load_log                  dq_checks (controls)
+~~~
+- **Extract and load (Python):** downloads one file per day and loads it with an idempotent delete-then-insert in a single transaction.
+- **Transform (dbt):** a star schema (`fact_complaints` plus company, date and issue dimensions) and a `fraud_complaints` mart for the dashboard.
+- **Controls:** dbt tests plus a `dq_checks` model that reconciles loaded rows to the CFPB's own counts, checks uniqueness, and compares layers.
 
-## Project structure
-- `src/` Python extract and load scripts
-- `sql/` schema and table creation scripts
-- `docs/` API notes and (planned) data dictionary, risk register
-- `dbt_project/`, `tests/` planned
+## Controls and governance
+Everything is in [docs/governance](docs/governance):
+- [Controls and risk register](docs/governance/controls_and_risk_register.md): risk, control, evidence, status, plus known gaps
+- [Data dictionary](docs/governance/data_dictionary.md)
+- [Data classification](docs/governance/data_classification.md) (public data)
+- [Data quality summary](docs/governance/data_quality_summary.md)
 
-## Run it locally
-1. Clone the repo and create a virtual environment: `python3.12 -m venv .venv`, then `source .venv/bin/activate`
-2. `pip install -r requirements.txt`
-3. Copy `.env.example` to `.env` and fill in your PostgreSQL settings
-4. Create the schemas and tables by running the files in `sql/` in order
-5. `python src/extract.py` (set the date range in the settings at the top of the file)
-6. `python src/load.py`
+### A control failure I found and fixed
+The first load produced 158,764 rows but only 99,552 distinct complaint IDs. The CFPB API's maximum date is inclusive, despite its documentation, so each file held two days. The source-count check passed because it used the same wrong window. I fixed the date window and added a uniqueness control. See Finding 1 in [docs/insights.md](docs/insights.md).
 
-## Data source and limits
-Public data from the CFPB Consumer Complaint Database. The export used here does not include consumer narratives. Source counts for past days can change after the fact, so each file is reconciled against the count taken at download time. [API notes](docs/api_notes.md) This project analyzes complaints; it does not detect fraud.
+## Run it yourself
+Requires Python 3, PostgreSQL and a Tableau Public account (to view or edit the dashboards).
 
-## Roadmap
-- [x] Extract from the API with retries and reconciliation
-- [x] Raw load with audit log, idempotent
-- [ ] dbt staging and mart models, fraud category mapping
-- [ ] Data quality checks, tests, CI
-- [ ] Tableau dashboards
-- [ ] Governance docs: data classification, risk register, read-only role
+~~~
+cp .env.example .env          # fill in your Postgres connection details
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+set -a; source .env; set +a
+python src/extract.py
+python src/load.py
+cd dbt_project
+dbt seed && dbt run && dbt test
+~~~
+
+## Limitations
+- Only 3 days of data (Nov 1-3, 2026).
+- Counts, not rates. Complaints are consumer-reported and not verified as fraud.
+- The fraud tier mapping is my own classification (see [docs/decisions.md](docs/decisions.md)).
+- Source counts are recorded at download time and can change later at the CFPB.
+- The pipeline is run by hand. There is no scheduler or CI in v1.0.
+
+## Tools
+Python, PostgreSQL, dbt Core, Tableau Public.

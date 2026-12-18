@@ -230,3 +230,4 @@ dbt_project/.user.yml
 throwaway.sql
 
 exports/
+.DS_Store
